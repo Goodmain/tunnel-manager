@@ -113,16 +113,15 @@ struct ConnectionsManageView: View {
     }
 
     private func sheet(editing conn: Connection?) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(conn == nil ? "Add Connection" : "Edit Connection").font(.headline)
-                Spacer()
-                Button("Done") { showingAdd = false; editing = nil }
-            }
-            .padding(12)
+        let dismiss = { showingAdd = false; editing = nil }
+        return VStack(spacing: 0) {
+            Text(conn == nil ? "Add Connection" : "Edit Connection")
+                .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
             Divider()
-            AddConnectionView(editing: conn) { showingAdd = false; editing = nil }
+            AddConnectionView(editing: conn, onSaved: dismiss, onCancel: dismiss)
         }
-        .frame(width: 360, height: 470)
+        .frame(width: 360, height: 380)
     }
 }

@@ -60,16 +60,16 @@ struct ConnectionRowView: View {
         }
         .sheet(isPresented: $isEditing) {
             VStack(spacing: 0) {
-                HStack {
-                    Text("Edit Connection").font(.headline)
-                    Spacer()
-                    Button("Done") { isEditing = false }
-                }
-                .padding(12)
+                Text("Edit Connection")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
                 Divider()
-                AddConnectionView(editing: connection) { isEditing = false }
+                AddConnectionView(editing: connection,
+                                  onSaved: { isEditing = false },
+                                  onCancel: { isEditing = false })
             }
-            .frame(width: 360, height: 460)
+            .frame(width: 360, height: 380)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(connection.name), \(connection.environment.label), \(state.accessibilityLabel)")

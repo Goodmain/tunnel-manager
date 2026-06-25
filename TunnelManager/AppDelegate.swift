@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSLog("[TunnelManager] applicationDidFinishLaunching")
         // Menu bar agent: no Dock icon, lives as an accessory (also enforced by LSUIElement).
         NSApp.setActivationPolicy(.accessory)
+        installMainMenu()   // enables Cmd+C/V/X/A/Z in text fields + Cmd+Q
         tunnelManager.configure()
         profileStore.refresh()
         coordinator.open = { [weak self] section in self?.managementWindow.show(section) }
@@ -39,6 +40,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.updateIcon(activeCount: active, connectingCount: connecting)
             }
             .store(in: &cancellables)
+    }
+
+    /// Build a minimal main menu so the standard text-editing shortcuts work in
+    /// text fields (they're wired through the Edit menu's items), plus Quit.
+    /// `nil` target → first-responder dispatch (NSTextField handles cut/copy/paste).
+    /// Works for an accessory/LSUIElement app — no Dock icon, no window shown.
+    private func installMainMenu() {
+        let mainMenu = NSMenu()
+
+        let appItem = NSMenuItem()
+        mainMenu.addItem(appItem)
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "Quit Tunnel Manager", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appItem.submenu = appMenu
+
+        let editItem = NSMenuItem()
+        mainMenu.addItem(editItem)
+        let editMenu = NSMenu(title: "Edit")
+        editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        editMenu.addItem(.separator())
+        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = editMenu
+
+        NSApp.mainMenu = mainMenu
     }
 
     /// Guarantee teardown finishes before the app exits (D1). Cancel respawn
