@@ -5,8 +5,10 @@ import SwiftUI
 struct AddConnectionView: View {
     /// When set, the form edits this connection instead of creating a new one (D15).
     var editing: Connection?
-    /// Called after a successful save (e.g. to switch back to the Connections tab).
+    /// Called after a successful save (e.g. to dismiss the sheet).
     var onSaved: () -> Void = {}
+    /// Called when the user cancels (dismiss without saving).
+    var onCancel: () -> Void = {}
 
     @EnvironmentObject private var store: ConnectionStore
     @EnvironmentObject private var settings: SettingsStore
@@ -55,11 +57,16 @@ struct AddConnectionView: View {
                         .foregroundColor(.red)
                 }
 
-                Button(action: save) {
-                    Text(editing == nil ? "Save" : "Update")
-                        .frame(maxWidth: .infinity)
+                HStack {
+                    Button("Cancel", role: .cancel) { onCancel() }
+                        .keyboardShortcut(.cancelAction)
+                    Spacer()
+                    Button(action: save) {
+                        Text(editing == nil ? "Add" : "Save")
+                            .frame(minWidth: 80)
+                    }
+                    .keyboardShortcut(.defaultAction)
                 }
-                .keyboardShortcut(.defaultAction)
                 .controlSize(.large)
                 .padding(.top, 4)
             }
