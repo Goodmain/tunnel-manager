@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
-   LastUpgradeVersion = "1500"
+   LastUpgradeVersion = "2650"
    version = "1.7">
    <BuildAction
       parallelizeBuildables = "YES"
@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AB0000000000000000000100"
+               BlueprintIdentifier = "FB8216048EC55C1AD566DDC4"
                BuildableName = "TunnelManager.app"
                BlueprintName = "TunnelManager"
                ReferencedContainer = "container:TunnelManager.xcodeproj">
@@ -32,7 +32,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AB0000000000000000000200"
+               BlueprintIdentifier = "384CA88CF2D895052DD00B68"
                BuildableName = "TunnelManagerTests.xctest"
                BlueprintName = "TunnelManagerTests"
                ReferencedContainer = "container:TunnelManager.xcodeproj">
@@ -54,7 +54,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "AB0000000000000000000100"
+            BlueprintIdentifier = "FB8216048EC55C1AD566DDC4"
             BuildableName = "TunnelManager.app"
             BlueprintName = "TunnelManager"
             ReferencedContainer = "container:TunnelManager.xcodeproj">
@@ -71,7 +71,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "AB0000000000000000000100"
+            BlueprintIdentifier = "FB8216048EC55C1AD566DDC4"
             BuildableName = "TunnelManager.app"
             BlueprintName = "TunnelManager"
             ReferencedContainer = "container:TunnelManager.xcodeproj">

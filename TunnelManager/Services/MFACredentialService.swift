@@ -1,0 +1,134 @@
+import Foundation
+
+/// Temporary credentials from sts assume-role. Held in memory only —
+/// never written to disk. Injected into tunnel subprocesses as env vars.
+struct TempCredentials {
+    let accessKeyId: String
+    let secretAccessKey: String
+    let sessionToken: String
+    let expiration: Date
+    /// Region resolved when the session was created (STS creds themselves
+    /// are global — this records what API calls will target).
+    let region: String?
+
+    /// Valid with a 5-minute safety margin so a tunnel doesn't launch
+    /// on credentials that die seconds later.
+    var isValid: Bool { expiration > Date().addingTimeInterval(300) }
+
+    /// Env for the subprocess. AWS_REGION included separately by caller.
+    var environment: [String: String] {
+        [
+            "AWS_ACCESS_KEY_ID": accessKeyId,
+            "AWS_SECRET_ACCESS_KEY": secretAccessKey,
+            "AWS_SESSION_TOKEN": sessionToken,
+        ]
+    }
+}
+
+enum MFAError: LocalizedError {
+    case badCode
+    case profileMisconfigured
+    case cliFailure(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .badCode: "Code rejected — check the authenticator and try again"
+        case .profileMisconfigured: "Profile is missing role_arn or mfa_serial"
+        case .cliFailure(let message): message
+        }
+    }
+}
+
+/// Performs sts assume-role with an MFA token code — the app's replacement
+/// for the CLI's interactive prompt, which a GUI subprocess can never answer.
+@MainActor
+final class MFACredentialService: ObservableObject {
+    @Published private(set) var cache: [String: TempCredentials] = [:]
+
+    func validCredentials(forProfile name: String) -> TempCredentials? {
+        guard let creds = cache[name], creds.isValid else { return nil }
+        return creds
+    }
+
+    func needsMFA(profileName: String) -> Bool {
+        guard let profile = AWSConfigReader.profile(named: profileName),
+              profile.roleArn != nil,
+              AWSConfigReader.effectiveMFASerial(forProfile: profileName) != nil
+        else { return false }
+        return validCredentials(forProfile: profileName) == nil
+    }
+
+    func assumeRole(profileName: String, code: String, awsPath: String, region: String? = nil, durationSeconds: Int = 28800) async throws -> TempCredentials {
+        guard let profile = AWSConfigReader.profile(named: profileName),
+              let roleArn = profile.roleArn,
+              let mfaSerial = AWSConfigReader.effectiveMFASerial(forProfile: profileName) else {
+            throw MFAError.profileMisconfigured
+        }
+
+        var args = [
+            "sts", "assume-role",
+            "--role-arn", roleArn,
+            "--role-session-name", "tunnel-manager",
+            "--serial-number", mfaSerial,
+            "--token-code", code,
+            "--duration-seconds", String(durationSeconds),
+            "--output", "json",
+            "--profile", profile.sourceProfile ?? "default",
+        ]
+        if let effectiveRegion = region ?? profile.region {
+            args += ["--region", effectiveRegion]
+        }
+
+        let (exitCode, stdout, stderr) = try await run(awsPath, args)
+
+        guard exitCode == 0 else {
+            if stderr.contains("MultiFactorAuthentication failed")
+                || stderr.contains("invalid MFA") {
+                throw MFAError.badCode
+            }
+            throw MFAError.cliFailure(String(stderr.prefix(100)))
+        }
+
+        struct Response: Decodable {
+            struct Credentials: Decodable {
+                let AccessKeyId: String
+                let SecretAccessKey: String
+                let SessionToken: String
+                let Expiration: String
+            }
+            let Credentials: Credentials
+        }
+
+        let response = try JSONDecoder().decode(Response.self, from: Data(stdout.utf8))
+        let formatter = ISO8601DateFormatter()
+        let creds = TempCredentials(
+            accessKeyId: response.Credentials.AccessKeyId,
+            secretAccessKey: response.Credentials.SecretAccessKey,
+            sessionToken: response.Credentials.SessionToken,
+            expiration: formatter.date(from: response.Credentials.Expiration) ?? Date().addingTimeInterval(3600),
+            region: region ?? AWSConfigReader.effectiveRegion(forProfile: profileName)
+        )
+        cache[profileName] = creds
+        return creds
+    }
+
+    private func run(_ path: String, _ args: [String]) async throws -> (Int32, String, String) {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: path)
+        proc.arguments = args
+        proc.environment = TunnelProcess.subprocessEnvironment()
+        let outPipe = Pipe()
+        let errPipe = Pipe()
+        proc.standardOutput = outPipe
+        proc.standardError = errPipe
+        try proc.run()
+
+        return await withCheckedContinuation { continuation in
+            proc.terminationHandler = { p in
+                let out = String(data: outPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                let err = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                continuation.resume(returning: (p.terminationStatus, out, err))
+            }
+        }
+    }
+}
