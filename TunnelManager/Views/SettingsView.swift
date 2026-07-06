@@ -29,7 +29,10 @@ struct SettingsView: View {
             detail
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .frame(width: 860, height: 620)
+        // Resizable rather than pinned: the tunnel editor and long profile
+        // lists overflow a fixed box. Give a sensible default and floors.
+        .frame(minWidth: 720, idealWidth: 860, maxWidth: .infinity,
+               minHeight: 520, idealHeight: 620, maxHeight: .infinity)
     }
 
     /// Custom sidebar — NavigationSplitView inside a Settings scene adds a
@@ -1064,6 +1067,7 @@ struct GeneralTab: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var showImporter = false
     @State private var showExporter = false
+    @State private var ioError: String?
     @State private var opTesting = false
     @State private var opTestResult: (ok: Bool, message: String)?
     @State private var notificationsDenied = false
@@ -1236,14 +1240,34 @@ struct GeneralTab: View {
             document: TunnelsDocument(data: (try? controller.exportData()) ?? Data()),
             contentType: .json,
             defaultFilename: "tunnels"
-        ) { _ in }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
-            if case .success(let url) = result,
-               url.startAccessingSecurityScopedResource(),
-               let data = try? Data(contentsOf: url) {
-                try? controller.importData(data)
-                url.stopAccessingSecurityScopedResource()
+        ) { result in
+            if case .failure(let error) = result {
+                ioError = "Export failed: \(error.localizedDescription)"
             }
+        }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+            // Surface every failure instead of silently doing nothing — a bad
+            // or unreadable file previously looked like a no-op to the user.
+            switch result {
+            case .failure(let error):
+                ioError = "Import failed: \(error.localizedDescription)"
+            case .success(let url):
+                let scoped = url.startAccessingSecurityScopedResource()
+                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                do {
+                    try controller.importData(try Data(contentsOf: url))
+                } catch {
+                    ioError = "Import failed: \(error.localizedDescription)"
+                }
+            }
+        }
+        .alert("Something went wrong", isPresented: Binding(
+            get: { ioError != nil },
+            set: { if !$0 { ioError = nil } }
+        )) {
+            Button("OK", role: .cancel) { ioError = nil }
+        } message: {
+            Text(ioError ?? "")
         }
     }
 

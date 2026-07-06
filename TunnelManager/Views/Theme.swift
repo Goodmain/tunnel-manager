@@ -105,6 +105,9 @@ struct IconSquareButton: View {
         }
         .buttonStyle(.plain)
         .help(help)
+        // .help is only a pointer tooltip; VoiceOver would otherwise announce
+        // the raw SF Symbol name. Give it the human label.
+        .accessibilityLabel(help)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.1)) { hovered = hovering }
         }
@@ -132,6 +135,7 @@ struct ActionSquareButton: View {
         }
         .buttonStyle(.plain)
         .help(helpText)
+        .accessibilityLabel(helpText)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.1)) { hovered = hovering }
         }

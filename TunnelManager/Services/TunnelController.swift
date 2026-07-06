@@ -88,10 +88,16 @@ final class TunnelController: ObservableObject {
     }
 
     private func handleSleep() {
-        restoreAfterWake = tunnels.filter { tunnel in
+        var toRestore = tunnels.filter { tunnel in
             let s = state(of: tunnel)
             return s.isActive || s == .connecting
         }
+        // Tunnels paused on an MFA prompt have no running process yet, but the
+        // user did ask for them — restore on wake too (they re-gate MFA then).
+        // Otherwise sleeping mid-prompt silently dropped the intent.
+        toRestore += pendingAfterMFA.filter { p in !toRestore.contains { $0.id == p.id } }
+        restoreAfterWake = toRestore
+        cancelMFAPrompt()
         stopAll()
     }
 

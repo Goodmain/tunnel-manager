@@ -8,6 +8,7 @@ struct MenuBarView: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismissPopover
     @State private var stopAllHovered = false
+    @State private var confirmQuit = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -45,14 +46,34 @@ struct MenuBarView: View {
                     showSettings()
                 }
                 IconSquareButton(systemName: "power", help: "Quit Tunnel Manager") {
-                    controller.stopAll()
-                    NSApplication.shared.terminate(nil)
+                    // Quitting kills every active tunnel — confirm first when
+                    // any are running so it's not a one-click surprise.
+                    if controller.processes.isEmpty {
+                        quit()
+                    } else {
+                        confirmQuit = true
+                    }
                 }
             }
         }
         .padding(.horizontal, 14)
         .padding(.top, 12)
         .padding(.bottom, 10)
+        .confirmationDialog(
+            "Quit Tunnel Manager?",
+            isPresented: $confirmQuit,
+            titleVisibility: .visible
+        ) {
+            Button("Quit and stop \(controller.processes.count) tunnel\(controller.processes.count == 1 ? "" : "s")", role: .destructive) {
+                quit()
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func quit() {
+        controller.stopAll()
+        NSApplication.shared.terminate(nil)
     }
 
     private var tunnelList: some View {

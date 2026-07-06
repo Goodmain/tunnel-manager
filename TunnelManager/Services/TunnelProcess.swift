@@ -20,6 +20,11 @@ final class TunnelProcess: ObservableObject {
 
     let tunnel: Tunnel
     private var process: Process?
+    /// Kept so their readabilityHandlers can be torn down on stop/exit —
+    /// a live handler retains its closure (and self) and keeps a dispatch
+    /// source reading a defunct pipe.
+    private var stdoutPipe: Pipe?
+    private var stderrPipe: Pipe?
     private var reconnectAttempt = 0
     private var stopRequested = false
     private var stderrTail: [String] = []
@@ -61,8 +66,18 @@ final class TunnelProcess: ObservableObject {
         launch()
     }
 
+    /// Detach the pipe read handlers so their closures (which capture self)
+    /// and dispatch sources are released once the process is gone.
+    private func clearReadabilityHandlers() {
+        stdoutPipe?.fileHandleForReading.readabilityHandler = nil
+        stderrPipe?.fileHandleForReading.readabilityHandler = nil
+        stdoutPipe = nil
+        stderrPipe = nil
+    }
+
     func stop() {
         stopRequested = true
+        clearReadabilityHandlers()
         if let proc = process, proc.isRunning {
             // Kill the whole subtree, not just the `aws` parent. `aws ssm
             // start-session` spawns session-manager-plugin, which holds the
@@ -207,6 +222,8 @@ final class TunnelProcess: ObservableObject {
         let stderr = Pipe()
         proc.standardOutput = stdout
         proc.standardError = stderr
+        stdoutPipe = stdout
+        stderrPipe = stderr
 
         stdout.fileHandleForReading.readabilityHandler = { [weak self] handle in
             guard let line = String(data: handle.availableData, encoding: .utf8),
@@ -281,6 +298,7 @@ final class TunnelProcess: ObservableObject {
 
     private func handleTermination(exitCode: Int32) {
         process = nil
+        clearReadabilityHandlers()
         log("EXIT code \(exitCode)")
         guard !stopRequested else { return }
 
