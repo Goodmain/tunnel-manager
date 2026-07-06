@@ -29,7 +29,12 @@ final class TunnelController: ObservableObject {
         let mfaSerial: String
     }
 
+    /// Lifetime subscriptions (nested ObservableObjects → this controller).
     private var cancellables = Set<AnyCancellable>()
+    /// Per-process state subscriptions, keyed by tunnel id so they're released
+    /// when the process is torn down — otherwise the set grew on every start
+    /// and leaked a subscription (and its dead process) for the app's lifetime.
+    private var processObservers: [UUID: AnyCancellable] = [:]
     /// Tunnels that were running when the Mac went to sleep — restored at wake.
     private var restoreAfterWake: [Tunnel] = []
     /// Tunnels queued to start once the pending MFA code is accepted.
@@ -48,6 +53,19 @@ final class TunnelController: ObservableObject {
         load()
         observeSleepWake()
         sweepOrphanedLogs()
+        observeNestedObjects()
+    }
+
+    /// Nested ObservableObjects don't forward their changes to a parent
+    /// automatically, so views observing the controller (e.g. the AWS
+    /// settings tab) went stale when a dependency install finished or an
+    /// MFA session was cached. Re-publish on their behalf.
+    private func observeNestedObjects() {
+        for publisher in [mfa.objectWillChange, dependencies.objectWillChange, sso.objectWillChange] {
+            publisher
+                .sink { [weak self] in self?.objectWillChange.send() }
+                .store(in: &cancellables)
+        }
     }
 
     // MARK: - Sleep/wake
@@ -96,11 +114,17 @@ final class TunnelController: ObservableObject {
 
     func toggle(_ tunnel: Tunnel) {
         if let proc = processes[tunnel.id], proc.state.isActive || proc.state == .connecting {
-            proc.stop()
-            processes[tunnel.id] = nil
+            teardown(tunnel.id)
         } else {
             start(tunnel)
         }
+    }
+
+    /// Stop a process and release both its dict slot and its state observer.
+    private func teardown(_ id: UUID) {
+        processes[id]?.stop()
+        processes[id] = nil
+        processObservers[id] = nil
     }
 
     func start(_ tunnel: Tunnel) {
@@ -200,17 +224,19 @@ final class TunnelController: ObservableObject {
     }
 
     private func launchProcess(_ tunnel: Tunnel) {
-        let credentials = tunnel.profile.flatMap { mfa.validCredentials(forProfile: $0) }
         let proc = TunnelProcess(
             tunnel: tunnel,
             awsPath: dependencies.awsPath ?? "/usr/local/bin/aws",
-            credentials: credentials
+            // Captures `mfa` (not self) so each launch/reconnect reads the
+            // live session from the cache rather than a stale snapshot.
+            credentialsProvider: { [mfa] in
+                tunnel.profile.flatMap { mfa.validCredentials(forProfile: $0) }
+            }
         )
         // Re-publish controller changes when any process state changes,
         // so the icon and popover rows stay live.
-        proc.objectWillChange
+        processObservers[tunnel.id] = proc.objectWillChange
             .sink { [weak self] in self?.objectWillChange.send() }
-            .store(in: &cancellables)
         processes[tunnel.id] = proc
         proc.start()
     }
@@ -218,14 +244,14 @@ final class TunnelController: ObservableObject {
     func stopAll() {
         processes.values.forEach { $0.stop() }
         processes.removeAll()
+        processObservers.removeAll()
     }
 
     /// Retry action for a failed tunnel. If the failure was SSO expiry,
     /// runs `aws sso login` (browser flow) first, then restarts.
     func recover(_ tunnel: Tunnel) {
         let wasSSO = processes[tunnel.id]?.isSSOExpired ?? false
-        processes[tunnel.id]?.stop()
-        processes[tunnel.id] = nil
+        teardown(tunnel.id)
 
         guard wasSSO, let profile = tunnel.profile else {
             start(tunnel)
@@ -288,8 +314,7 @@ final class TunnelController: ObservableObject {
     }
 
     func delete(_ tunnel: Tunnel) {
-        processes[tunnel.id]?.stop()
-        processes[tunnel.id] = nil
+        teardown(tunnel.id)
         tunnels.removeAll { $0.id == tunnel.id }
         save()
         // Logs go with the tunnel — otherwise they orphan forever.

@@ -13,7 +13,13 @@ struct MenuBarView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            tunnelList
+            // Hug the content when there are few tunnels; scroll (not grow off
+            // the screen) once the list would exceed a sensible max height.
+            ViewThatFits(in: .vertical) {
+                tunnelList
+                ScrollView { tunnelList }
+            }
+            .frame(maxHeight: 420)
             Divider()
             footer
         }

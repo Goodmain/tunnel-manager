@@ -19,15 +19,22 @@ final class SSOLoginService: ObservableObject {
         proc.standardOutput = FileHandle.nullDevice
         proc.standardError = FileHandle.nullDevice
 
-        do {
-            try proc.run()
-        } catch {
-            return false
-        }
-
         return await withCheckedContinuation { continuation in
-            proc.terminationHandler = { p in
-                continuation.resume(returning: p.terminationStatus == 0)
+            let lock = NSLock()
+            var resumed = false
+            func finish(_ ok: Bool) {
+                lock.lock(); let already = resumed; resumed = true; lock.unlock()
+                guard !already else { return }
+                continuation.resume(returning: ok)
+            }
+            // Handler before run(): a process that exits immediately (e.g. the
+            // CLI erroring out instantly) must not slip past an unattached
+            // handler and hang the continuation forever.
+            proc.terminationHandler = { p in finish(p.terminationStatus == 0) }
+            do {
+                try proc.run()
+            } catch {
+                finish(false)
             }
         }
     }

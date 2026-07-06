@@ -28,14 +28,18 @@ final class TunnelProcess: ObservableObject {
     private var refusedTargets: Set<String> = []
     private var lastResolvedTarget: String?
     private let awsPath: String
-    /// MFA-derived temp credentials, injected as env vars. When present,
-    /// --profile/--region args are skipped and AWS_REGION is set instead.
-    private let credentials: TempCredentials?
+    /// Pulls the current MFA-derived credentials from the controller's cache.
+    /// Re-read on every launch so a reconnect after an MFA refresh uses the
+    /// new session instead of the dead snapshot captured at first start.
+    private let credentialsProvider: () -> TempCredentials?
+    /// Snapshot taken at the start of each launch. When present, --profile/
+    /// --region args are skipped and AWS_REGION is set instead.
+    private var credentials: TempCredentials?
 
-    init(tunnel: Tunnel, awsPath: String, credentials: TempCredentials? = nil) {
+    init(tunnel: Tunnel, awsPath: String, credentialsProvider: @escaping () -> TempCredentials? = { nil }) {
         self.tunnel = tunnel
         self.awsPath = awsPath
-        self.credentials = credentials
+        self.credentialsProvider = credentialsProvider
     }
 
     var isSSOExpired: Bool {
@@ -111,6 +115,9 @@ final class TunnelProcess: ObservableObject {
     }
 
     private func launch() {
+        // Re-read credentials for this attempt so reconnects pick up a
+        // refreshed MFA session instead of the one captured at first start.
+        credentials = credentialsProvider()
         // Never launch on credentials that are already dead — the failure
         // would be slow, cryptic, and burned as a retry. Fail fast to the
         // exact state recover() knows how to fix with a fresh MFA code.
@@ -342,13 +349,17 @@ final class TunnelProcess: ObservableObject {
 
     // MARK: - Logging
 
-    private var logRotationChecked = false
+    private var logWriteCount = 0
 
     /// At 1 MB the log is renamed over <name>.log.1 (replacing the previous
     /// snapshot) and a fresh file starts — each tunnel caps at ~2 MB total.
+    ///
+    /// Checked periodically rather than once per run: the old once-only latch
+    /// meant a long-lived, chatty tunnel never rotated. Once every 50 writes
+    /// avoids a stat() on every single line while still bounding growth.
     private func rotateLogIfNeeded(_ file: URL) {
-        guard !logRotationChecked else { return }
-        logRotationChecked = true
+        logWriteCount += 1
+        guard logWriteCount % 50 == 1 else { return }
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
               let size = attributes[.size] as? Int,
               size > 1_000_000 else { return }

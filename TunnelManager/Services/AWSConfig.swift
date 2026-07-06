@@ -16,10 +16,32 @@ struct AWSProfile: Identifiable, Hashable {
 /// it shells out to the CLI which owns auth entirely.
 enum AWSConfigReader {
 
+    // Parsing ran on every SwiftUI render and keystroke (profileWarning,
+    // regionResolvable, sessionEntries, …). Cache the result keyed by the
+    // file's modification date so a hot settings view isn't re-reading and
+    // re-parsing ~/.aws/config dozens of times a second on the main thread.
+    private static let cacheLock = NSLock()
+    private static var cache: (mtime: Date, profiles: [AWSProfile])?
+
     static func profiles() -> [AWSProfile] {
         let path = (NSHomeDirectory() as NSString).appendingPathComponent(".aws/config")
+        let mtime = (try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate]) as? Date
+
+        cacheLock.lock()
+        if let cache, let mtime, cache.mtime == mtime {
+            defer { cacheLock.unlock() }
+            return cache.profiles
+        }
+        cacheLock.unlock()
+
         guard let content = try? String(contentsOfFile: path, encoding: .utf8) else { return [] }
-        return parse(content)
+        let parsed = parse(content)
+        if let mtime {
+            cacheLock.lock()
+            cache = (mtime, parsed)
+            cacheLock.unlock()
+        }
+        return parsed
     }
 
     /// Pure INI parse, split out from file IO so it's unit-testable.

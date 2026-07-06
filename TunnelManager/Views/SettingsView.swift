@@ -374,6 +374,15 @@ struct TunnelEditorView: View {
             _identityFile = State(initialValue: identity ?? "")
         }
         _overridingRegion = State(initialValue: tunnel.regionOverride != nil)
+
+        // The profile picker shows the first profile as a fallback when the
+        // model is nil, but the model stayed nil unless the user actively
+        // changed the selection — so a new AWS tunnel could save profile:nil
+        // (and hit the spurious "no region" branch). Seed the model to match
+        // what the picker displays. SSH tunnels ignore the profile entirely.
+        if _mode.wrappedValue != .ssh, _tunnel.wrappedValue.profile == nil {
+            _tunnel.wrappedValue.profile = profiles.first?.name
+        }
     }
 
     var body: some View {

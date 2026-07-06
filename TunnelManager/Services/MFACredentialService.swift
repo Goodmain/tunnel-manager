@@ -79,7 +79,7 @@ final class MFACredentialService: ObservableObject {
             args += ["--region", effectiveRegion]
         }
 
-        let (exitCode, stdout, stderr) = try await run(awsPath, args)
+        let (exitCode, stdout, stderr) = try await Self.run(awsPath, args)
 
         guard exitCode == 0 else {
             if stderr.contains("MultiFactorAuthentication failed")
@@ -112,7 +112,9 @@ final class MFACredentialService: ObservableObject {
         return creds
     }
 
-    private func run(_ path: String, _ args: [String]) async throws -> (Int32, String, String) {
+    private nonisolated static func run(
+        _ path: String, _ args: [String], timeout: TimeInterval = 60
+    ) async throws -> (Int32, String, String) {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: path)
         proc.arguments = args
@@ -121,13 +123,41 @@ final class MFACredentialService: ObservableObject {
         let errPipe = Pipe()
         proc.standardOutput = outPipe
         proc.standardError = errPipe
-        try proc.run()
 
-        return await withCheckedContinuation { continuation in
+        return try await withCheckedThrowingContinuation { continuation in
+            // Resume exactly once — either the process ends or the watchdog
+            // fires. The lock closes the race between the two.
+            let lock = NSLock()
+            var resumed = false
+            func finish(_ result: Result<(Int32, String, String), Error>) {
+                lock.lock()
+                let already = resumed
+                resumed = true
+                lock.unlock()
+                guard !already else { return }
+                continuation.resume(with: result)
+            }
+
+            // Set the handler BEFORE run(): a fast-exiting process could
+            // otherwise finish before the handler is attached, and the
+            // continuation would never resume — a permanent hang.
             proc.terminationHandler = { p in
                 let out = String(data: outPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
                 let err = String(data: errPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-                continuation.resume(returning: (p.terminationStatus, out, err))
+                finish(.success((p.terminationStatus, out, err)))
+            }
+
+            do {
+                try proc.run()
+            } catch {
+                finish(.failure(error))
+                return
+            }
+
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                guard proc.isRunning else { return }
+                proc.terminate()
+                finish(.failure(MFAError.cliFailure("assume-role timed out after \(Int(timeout))s")))
             }
         }
     }
