@@ -163,7 +163,7 @@ final class ConnectionTester: ObservableObject {
 
     private static func shortArn(_ arn: String?) -> String? {
         guard let arn else { return nil }
-        // arn:aws:sts::4707…:assumed-role/DevOps@PMG/session → role + account
+        // arn:aws:sts::123456789012:assumed-role/DevOps/session → role + account
         let parts = arn.split(separator: ":")
         let account = parts.count > 4 ? String(parts[4]) : ""
         let tail = arn.components(separatedBy: "/").dropFirst().first ?? ""
