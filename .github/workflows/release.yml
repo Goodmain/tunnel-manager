@@ -71,7 +71,7 @@ jobs:
                              args: ["-dr", "com.apple.quarantine", "#{appdir}/TunnelManager.app"]
             end
 
-            zap trash: ["~/Library/Preferences/com.pmg.TunnelManager.plist"]
+            zap trash: ["~/Library/Preferences/com.goodmain.TunnelManager.plist"]
           end
           EOF
           cd tap
