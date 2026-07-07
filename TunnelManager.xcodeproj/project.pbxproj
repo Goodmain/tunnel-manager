@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0688907FD9B37E36489650CC /* TunnelProcessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF77F90F3E198A23B65237FA /* TunnelProcessTests.swift */; };
 		06725322296AB9B2018AC8F4 /* AWSConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31A565E08D7AD34D2C233C6 /* AWSConfig.swift */; };
 		12B5FAFB88B1B2853DA9D3C8 /* ConnectionTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51845CB1A211D8155E11534A /* ConnectionTester.swift */; };
 		12B7C06AAAE3B9A8387D5965 /* DependencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BA7F8BAADC724F10F70CC6 /* DependencyChecker.swift */; };
@@ -42,6 +43,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		AF77F90F3E198A23B65237FA /* TunnelProcessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelProcessTests.swift; sourceTree = "<group>"; };
 		0FFA1B78BF8C6C7964839447 /* TunnelNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelNotifier.swift; sourceTree = "<group>"; };
 		1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempCredentialsTests.swift; sourceTree = "<group>"; };
 		2C6533287E2823BB6C82E387 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 				E4EDB0231B13793ED7A19F16 /* ModelTests.swift */,
 				1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */,
 				C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */,
+				AF77F90F3E198A23B65237FA /* TunnelProcessTests.swift */,
 			);
 			path = TunnelManagerTests;
 			sourceTree = "<group>";
@@ -270,6 +273,7 @@
 				435287E1ACEDDB7F7B9E51E5 /* ModelTests.swift in Sources */,
 				C0EB1BF94E7BCCBD6C5056A8 /* TempCredentialsTests.swift in Sources */,
 				F3D61FAD64BD82E5C01748B7 /* TunnelCommandBuilderTests.swift in Sources */,
+				0688907FD9B37E36489650CC /* TunnelProcessTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

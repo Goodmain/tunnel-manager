@@ -384,6 +384,12 @@ final class TunnelProcess: ObservableObject {
 
     /// Turn raw stderr into a short, actionable message for the popover row.
     private func classifyError() -> String {
+        Self.classify(stderrTail: stderrTail, localPort: tunnel.localPort)
+    }
+
+    /// Pure stderr → user-facing message mapping, split out from the instance
+    /// so the whole table is unit-testable without a running process.
+    nonisolated static func classify(stderrTail: [String], localPort: Int) -> String {
         let combined = stderrTail.joined(separator: " ")
         if combined.contains("token has expired")
             || combined.contains("Token for") && combined.contains("does not exist")
@@ -409,7 +415,7 @@ final class TunnelProcess: ObservableObject {
             return "Bastion not reachable via SSM"
         }
         if combined.contains("address already in use") || combined.contains("AddressInUse") {
-            return "Local port \(tunnel.localPort) already in use"
+            return "Local port \(localPort) already in use"
         }
         // Fall back to the last real stderr line so nothing is ever silent.
         let lastLine = stderrTail.last(where: { !$0.isEmpty }) ?? "Unknown error"
