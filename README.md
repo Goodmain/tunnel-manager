@@ -3,6 +3,10 @@
 A macOS menu bar app for managing AWS port-forwarding tunnels — one click per
 connection, self-healing, always visible in the menu bar.
 
+<p align="center">
+  <img src="content/statusbar_view.png" alt="Menu bar popover showing tunnels with live state and uptime" width="420">
+</p>
+
 Tunnels run over SSM through several transports:
 
 - **ECS task** — port-forward through a Fargate/EC2 task via ECS Exec
