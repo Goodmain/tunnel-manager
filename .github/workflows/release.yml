@@ -10,10 +10,16 @@ permissions:
 jobs:
   release:
     name: Build, release & update tap
-    runs-on: macos-14
+    # macos-15 ships Xcode 16+, required for the objectVersion 77 project.
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
 
       - name: Derive version from tag
         id: v
@@ -56,7 +62,7 @@ jobs:
             homepage "https://github.com/Goodmain/tunnel-manager"
 
             depends_on formula: "awscli"
-            depends_on cask: ["aws-vault", "session-manager-plugin"]
+            depends_on cask: "session-manager-plugin"
 
             app "TunnelManager.app"
 

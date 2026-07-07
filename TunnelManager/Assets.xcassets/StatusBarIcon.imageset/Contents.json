@@ -1,8 +1,21 @@
 {
-  "images" : [
-    { "idiom" : "mac", "scale" : "1x", "filename" : "statusbar.png" },
-    { "idiom" : "mac", "scale" : "2x", "filename" : "statusbar@2x.png" }
+  "images": [
+    {
+      "filename": "menubar_18.png",
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "filename": "menubar_36.png",
+      "idiom": "universal",
+      "scale": "2x"
+    }
   ],
-  "info" : { "version" : 1, "author" : "xcode" },
-  "properties" : { "template-rendering-intent" : "template" }
+  "info": {
+    "author": "xcode",
+    "version": 1
+  },
+  "properties": {
+    "template-rendering-intent": "template"
+  }
 }

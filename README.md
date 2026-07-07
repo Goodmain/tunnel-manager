@@ -1,28 +1,46 @@
 # Tunnel Manager
 
-A macOS menu bar app for managing AWS SSM port-forwarding tunnels into ECS-hosted
-databases — one click per connection, self-healing, always visible in the menu bar.
+A macOS menu bar app for managing AWS port-forwarding tunnels — one click per
+connection, self-healing, always visible in the menu bar.
 
-Each connection wraps:
+<p align="center">
+  <img src="content/statusbar_view.png" alt="Menu bar popover showing tunnels with live state and uptime" width="420">
+</p>
 
-```
-aws-vault exec <profile> -- aws ssm start-session \
-  --target ecs:<cluster>_<taskId>_<runtimeId> \
-  --document-name AWS-StartPortForwardingSessionToRemoteHost \
-  --parameters '{"host":["<dbHost>"],"portNumber":["<remotePort>"],"localPortNumber":["<localPort>"]}'
-```
+Tunnels run over SSM through several transports:
 
-The ECS target is resolved automatically (`list-tasks` → `describe-tasks`), tunnels
-run as their own process group, and dropped tunnels auto-reconnect.
+- **ECS task** — port-forward through a Fargate/EC2 task via ECS Exec
+  (`ecs:<cluster>_<taskId>_<runtimeId>` target, resolved automatically at every
+  start so it survives deploys)
+- **SSM bastion** — a managed EC2 instance
+- **EC2 Instance Connect endpoint**
+- **Plain SSH** jump host
+
+MFA assume-role is built in: the app calls `sts assume-role` itself, caches the
+temporary session in memory (never on disk), and can fill the one-time code from
+**1Password CLI** (Touch ID) — no `aws-vault` required.
 
 ## Features
 
-- Menu bar only — no Dock icon (`LSUIElement`); icon tints green + shows count when tunnels are active.
-- Define connections (name, AWS profile, ECS cluster, DB host, remote/local ports, environment).
-- Per-connection state: disconnected / connecting / connected / reconnecting / failed.
-- Auto-reconnect on unexpected drops; never fights a user-initiated stop.
-- Sleep/wake aware — staggered reconnects, single MFA prompt instead of a thundering herd.
-- Persists connections + settings to `UserDefaults` (no secrets stored).
+- Menu bar only — no Dock icon (`LSUIElement`); glyph shows a green count while
+  tunnels are active, blinks while connecting.
+- Connections with name, environment badge (dev/staging/prod), AWS profile,
+  transport, host and ports; ordered A–Z everywhere.
+- Per-connection state: idle / connecting / active (with uptime) / error, with
+  classified error messages (expired SSO, missing MFA serial, port in use,
+  target not connected, …).
+- Auto-reconnect with configurable attempts and delay; auth errors don't burn
+  retries; refused ECS targets are rotated on the next attempt.
+- Sleep/wake aware — tunnels stop at sleep (suspended sessions lie), restart
+  after wake, and a single MFA code restores all of them.
+- Staged **connection test** in the editor: credentials → target resolution →
+  a real short-lived port-forward, torn down on success.
+- Notifications on connect/drop/failure (with a test button in settings).
+- Per-tunnel logs at `~/Library/Logs/TunnelManager/` with 1 MB rotation and
+  automatic cleanup when tunnels are deleted or renamed.
+- In-app update check against GitHub Releases.
+- Export/import of tunnel definitions (`tunnels.json`, no credentials inside).
+- Light/dark/system theme.
 
 ## Install
 
@@ -33,8 +51,6 @@ brew tap Goodmain/tunnel-manager
 brew install --cask tunnel-manager
 ```
 
-This also installs the runtime tools the app needs (`aws-vault`, `awscli`, `session-manager-plugin`).
-
 Upgrade / uninstall:
 
 ```bash
@@ -42,91 +58,84 @@ brew upgrade --cask tunnel-manager
 brew uninstall --cask tunnel-manager
 ```
 
-> The app is ad-hoc signed, not notarized (no paid Apple account). The cask clears the
-> download quarantine on install so it launches normally.
-
 To build from source instead, see [Build & run](#build--run).
 
 ## Requirements
 
-- macOS 13+
-- [`aws-vault`](https://github.com/99designs/aws-vault)
+- macOS 14+
 - [`aws` CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 - [`session-manager-plugin`](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html)
-
-Install via Homebrew:
+- optional: [`1password-cli`](https://developer.1password.com/docs/cli/) for
+  Touch ID MFA codes
 
 ```bash
-brew install aws-vault awscli
-brew install --cask session-manager-plugin
+brew install awscli
+brew install --cask session-manager-plugin 1password-cli
 ```
 
-The app resolves these from your login-shell `PATH` and adds `/opt/homebrew/bin` and
-`/usr/local/bin` as fallbacks. If they live elsewhere, set a binary directory in **Settings**.
+The app resolves tools from `/opt/homebrew/bin`, `/usr/local/bin` and `/usr/bin`;
+missing ones can be installed from **Settings → AWS → Dependencies**.
 
-Your ECS tasks/containers must have **ECS Exec enabled** (`enableExecuteCommand`) and your
-IAM principal needs `ssm:StartSession` on the target.
+AWS side: profiles live in `~/.aws/config`. For MFA assume-role profiles, set
+`mfa_serial` on the profile or its `source_profile` (the app inherits it through
+the chain, aws-vault style). `region` is inherited the same way; tunnels only
+need a region when the profile chain has none. ECS targets must have
+**ECS Exec enabled** (`enableExecuteCommand`) and your IAM principal needs
+`ssm:StartSession`.
 
 ## Build & run
-
-Open in Xcode (requires full Xcode, not just Command Line Tools):
 
 ```bash
 open TunnelManager.xcodeproj
 ```
 
-Set your signing team, then **⌘R**. The app launches into the menu bar (no window — by design).
+Set your signing team, then **⌘R**. The app launches into the menu bar
+(no window — by design).
 
-> App Sandbox is **off** (see design decision D13): the app must launch external
-> CLIs, which a sandbox forbids. This also means it is not distributable via the
-> Mac App Store. Launch-at-login (`SMAppService`) requires the app to be code-signed
-> and run from a stable path such as `/Applications`.
-
-### Headless build (no full Xcode)
-
-```bash
-SDK=$(xcrun --show-sdk-path)
-swiftc -sdk "$SDK" -target arm64-apple-macos13.0 \
-  -framework AppKit -framework SwiftUI -parse-as-library \
-  -o /tmp/TunnelManager TunnelManager/**/*.swift
-```
-
-Useful for a fast type-check / link verification.
+> App Sandbox is **off**: the app must launch external CLIs, which a sandbox
+> forbids. This also means it is not distributable via the Mac App Store.
+> Launch-at-login (`SMAppService`) requires the app to be code-signed and run
+> from a stable path such as `/Applications`.
 
 ## Usage
 
-1. Click the menu bar icon → **+ New** → fill in the connection → **Save**.
-2. **Connections** tab → flip the toggle to start the tunnel.
-3. Connect your DB client to `127.0.0.1:<localPort>`.
+1. Click the menu bar icon → gear → **Tunnels** → **Add tunnel** → fill in the
+   connection (use **Test connection** to verify end-to-end) → **Save**.
+2. In the popover, press play on a tunnel. If the profile needs MFA, the code
+   is fetched from 1Password automatically, or a prompt appears.
+3. Connect your client to `127.0.0.1:<localPort>`.
 
-Right-click a row to **Edit** or **Delete**. Editing tunnel-affecting fields of a live
-connection restarts it automatically.
+Hover a row in **Settings → Tunnels** to edit or delete.
 
 ## Project layout
 
 ```
 TunnelManager/
-├── TunnelManagerApp.swift     @main entry (menu-bar only)
-├── AppDelegate.swift          NSStatusItem + NSPopover, icon, teardown
-├── TunnelManager.swift        @MainActor engine: state machine, reconnect, sleep/wake, auth gate
-├── ConnectionStore.swift      JSON ↔ UserDefaults, validation
-├── SettingsStore.swift        prefs + SMAppService launch-at-login
-├── Models/                    Connection.swift, TunnelState.swift
-├── Support/                   PathResolver, SpawnedProcess (posix_spawn), PortProbe,
-│                              CommandRunner, ECSResolver
-├── Views/                     PopoverView, ConnectionRowView, AddConnectionView, SettingsView
-├── Info.plist                 LSUIElement = true
-└── TunnelManager.entitlements App Sandbox OFF
+├── TunnelManagerApp.swift        @main entry, status bar label
+├── Models/
+│   └── Tunnel.swift              Tunnel, Transport, TunnelState
+├── Services/
+│   ├── TunnelController.swift    engine: registry, MFA gate, sleep/wake, persistence
+│   ├── TunnelProcess.swift       per-tunnel subprocess, reconnect, log rotation
+│   ├── TunnelCommandBuilder.swift transport → CLI command
+│   ├── ECSTargetResolver.swift   list-tasks → describe-tasks → exec-ready container
+│   ├── MFACredentialService.swift sts assume-role + in-memory session cache
+│   ├── OnePasswordService.swift  op item get --otp
+│   ├── ConnectionTester.swift    staged editor test
+│   ├── SSOLoginService.swift     aws sso login
+│   ├── DependencyChecker.swift   tool discovery + brew install
+│   ├── UpdateChecker.swift       GitHub releases
+│   ├── TunnelNotifier.swift      user notifications
+│   └── AWSConfig.swift           ~/.aws/config parser, profile chains, regions
+├── Views/
+│   ├── MenuBarView.swift         popover
+│   ├── SettingsView.swift        settings window, tunnel editor
+│   └── Theme.swift               palette, reusable controls
+└── Assets.xcassets               AppIcon, StatusBarIcon (template)
 ```
 
-`gen_pbxproj.py` regenerates `TunnelManager.xcodeproj/project.pbxproj` deterministically.
-
-## Known limitations
-
-- **Task selection (D6):** with many running tasks, the resolver picks the *first* RUNNING
-  task. If its container lacks ECS Exec, the tunnel fails — pick a cluster/profile whose
-  first task is exec-enabled, or extend the resolver to filter on `enableExecuteCommand`.
-- Manual verification of teardown / reconnect / persistence (tasks 9.3–9.5) is pending.
+Design sources for the icons (SVG) live in [`Assets/`](Assets/); the app bundles
+only the rasterized asset catalog.
 
 ## License
 

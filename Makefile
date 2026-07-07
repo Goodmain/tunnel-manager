@@ -56,8 +56,8 @@ icons:
 	cp "$(ICONSET)"/icon_*.png "$(APPICONSET)/"
 	rm -rf "$(ICONSET)"
 	@echo "==> Rendering menu-bar glyph into $(STATUSSET)"
-	rsvg-convert -w 18 -h 18 "$(MENUBAR_SVG)" -o "$(STATUSSET)/statusbar.png"
-	rsvg-convert -w 36 -h 36 "$(MENUBAR_SVG)" -o "$(STATUSSET)/statusbar@2x.png"
+	rsvg-convert -w 18 -h 18 "$(MENUBAR_SVG)" -o "$(STATUSSET)/menubar_18.png"
+	rsvg-convert -w 36 -h 36 "$(MENUBAR_SVG)" -o "$(STATUSSET)/menubar_36.png"
 	@echo "==> Icons updated."
 
 # Remove all build output.
