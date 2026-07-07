@@ -262,6 +262,12 @@ final class TunnelProcess: ObservableObject {
                         self.reconnectAttempt = 0
                     }
                 }
+            } else {
+                // session-manager-plugin block-buffers stdout when it's a pipe,
+                // so its "Waiting for connections" marker often never reaches
+                // us and the tunnel appears stuck connecting even though the
+                // local port is open and forwarding. Probe the port directly.
+                startPortReadinessProbe(localPort: tunnel.localPort)
             }
         } catch {
             state = .error("Couldn't launch: \(error.localizedDescription)")
@@ -271,9 +277,54 @@ final class TunnelProcess: ObservableObject {
 
     private func handleOutput(_ line: String, readyMarker: String) {
         guard !readyMarker.isEmpty, line.contains(readyMarker) else { return }
+        markActive()
+    }
+
+    private func markActive() {
+        guard case .connecting = state else { return }
         state = .active(since: .now)
         reconnectAttempt = 0
         refusedTargets = []
+    }
+
+    /// Poll the local port until the forwarder has bound it, then flip to
+    /// active. Independent of the plugin's (buffered, unreliable) stdout.
+    private func startPortReadinessProbe(localPort: Int) {
+        Task { @MainActor [weak self] in
+            // ~30s of polling; the port usually opens within 1–2s of launch.
+            for _ in 0..<60 {
+                try? await Task.sleep(for: .milliseconds(500))
+                guard let self, !self.stopRequested else { return }
+                guard case .connecting = self.state else { return }
+                guard self.process?.isRunning == true else { return }
+                if Self.localPortIsBound(localPort) {
+                    self.log("READY local port \(localPort) is open")
+                    self.markActive()
+                    return
+                }
+            }
+        }
+    }
+
+    /// True once something (our forwarder) holds 127.0.0.1:port — detected by
+    /// a bind attempt failing with EADDRINUSE. Doesn't open a forwarded
+    /// connection the way a connect() probe would.
+    nonisolated static func localPortIsBound(_ port: Int) -> Bool {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { return false }
+        defer { close(fd) }
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_port = in_port_t(UInt16(truncatingIfNeeded: port)).bigEndian
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        let result = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        if result == 0 { return false }   // bound freely → nobody listening yet
+        return errno == EADDRINUSE        // taken → forwarder is up
     }
 
     private func handleStderr(_ line: String) {

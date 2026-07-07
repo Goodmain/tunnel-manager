@@ -38,7 +38,10 @@ final class TunnelController: ObservableObject {
     /// Tunnels that were running when the Mac went to sleep — restored at wake.
     private var restoreAfterWake: [Tunnel] = []
     /// Tunnels queued to start once the pending MFA code is accepted.
-    private var pendingAfterMFA: [Tunnel] = []
+    /// Published so a tunnel shows `.connecting` the instant play is pressed —
+    /// otherwise there's no feedback during the 1Password/Touch ID + STS window
+    /// (and the freshOTP wait for a new code), and the app looks frozen.
+    @Published private var pendingAfterMFA: [Tunnel] = []
     /// Profiles with a 1Password code fetch in flight (dedupe Touch ID prompts).
     private var opFetchInFlight: Set<String> = []
 
@@ -115,12 +118,20 @@ final class TunnelController: ObservableObject {
     // MARK: - Lifecycle
 
     func state(of tunnel: Tunnel) -> TunnelState {
-        processes[tunnel.id]?.state ?? .idle
+        if let state = processes[tunnel.id]?.state { return state }
+        // Queued for MFA but no subprocess yet — show connecting so the row
+        // and icon react to the play press immediately, before auth returns.
+        if pendingAfterMFA.contains(where: { $0.id == tunnel.id }) { return .connecting }
+        return .idle
     }
 
     func toggle(_ tunnel: Tunnel) {
         if let proc = processes[tunnel.id], proc.state.isActive || proc.state == .connecting {
             teardown(tunnel.id)
+        } else if pendingAfterMFA.contains(where: { $0.id == tunnel.id }) {
+            // Queued waiting on MFA (shows connecting) — pressing stop cancels it.
+            pendingAfterMFA.removeAll { $0.id == tunnel.id }
+            if pendingAfterMFA.isEmpty { cancelMFAPrompt() }
         } else {
             start(tunnel)
         }
@@ -155,10 +166,14 @@ final class TunnelController: ObservableObject {
             if defaults.bool(forKey: "use1PasswordMFA"), !opItem.isEmpty {
                 guard !opFetchInFlight.contains(profileName) else { return }
                 opFetchInFlight.insert(profileName)
+                mfaErrorMessage = nil
                 Task { @MainActor in
                     defer { opFetchInFlight.remove(profileName) }
                     do {
-                        let code = try await OnePasswordService.fetchOTP(itemReference: opItem)
+                        let code = try await freshOTP(
+                            item: opItem,
+                            serial: AWSConfigReader.effectiveMFASerial(forProfile: profileName) ?? ""
+                        )
                         _ = try await mfa.assumeRole(
                             profileName: profileName,
                             code: code,
@@ -195,6 +210,21 @@ final class TunnelController: ObservableObject {
             return
         }
         launchProcess(tunnel)
+    }
+
+    /// Fetch a 1Password OTP that AWS will actually accept: if the freshly
+    /// read code is the one we just used for this MFA serial, wait for the
+    /// TOTP window to roll and re-fetch, rather than submit a reused code that
+    /// AWS rejects. Bounded so a genuinely-stuck fetch still surfaces.
+    private func freshOTP(item: String, serial: String) async throws -> String {
+        var code = try await OnePasswordService.fetchOTP(itemReference: item)
+        var waited = 0
+        while !serial.isEmpty, mfa.wasRecentlyConsumed(serial: serial, code: code), waited < 35 {
+            try await Task.sleep(for: .seconds(3))
+            waited += 3
+            code = try await OnePasswordService.fetchOTP(itemReference: item)
+        }
+        return code
     }
 
     func submitMFACode(_ code: String) {
@@ -290,7 +320,9 @@ final class TunnelController: ObservableObject {
         if states.contains(where: { if case .error = $0 { return true }; return false }) {
             return .error
         }
-        if states.contains(.connecting) { return .connecting }
+        // Pending MFA counts as connecting so the menu-bar glyph blinks the
+        // moment play is pressed, not only once a subprocess exists.
+        if states.contains(.connecting) || !pendingAfterMFA.isEmpty { return .connecting }
         let activeCount = states.filter(\.isActive).count
         return activeCount > 0 ? .active(count: activeCount) : .idle
     }

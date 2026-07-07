@@ -8,19 +8,21 @@ struct MenuBarView: View {
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismissPopover
     @State private var stopAllHovered = false
-    @State private var confirmQuit = false
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
-            // Hug the content when there are few tunnels; scroll (not grow off
-            // the screen) once the list would exceed a sensible max height.
-            ViewThatFits(in: .vertical) {
-                tunnelList
+            // A MenuBarExtra window self-sizes to its content and proposes no
+            // concrete height, so ViewThatFits/ScrollView collapsed the list to
+            // nothing. Render the list plainly when it's short; only switch to a
+            // fixed-height ScrollView once there are enough rows to overflow.
+            if controller.tunnels.count > 8 {
                 ScrollView { tunnelList }
+                    .frame(height: 420)
+            } else {
+                tunnelList
             }
-            .frame(maxHeight: 420)
             Divider()
             footer
         }
@@ -51,7 +53,7 @@ struct MenuBarView: View {
                     if controller.processes.isEmpty {
                         quit()
                     } else {
-                        confirmQuit = true
+                        confirmQuit()
                     }
                 }
             }
@@ -59,15 +61,22 @@ struct MenuBarView: View {
         .padding(.horizontal, 14)
         .padding(.top, 12)
         .padding(.bottom, 10)
-        .confirmationDialog(
-            "Quit Tunnel Manager?",
-            isPresented: $confirmQuit,
-            titleVisibility: .visible
-        ) {
-            Button("Quit and stop \(controller.processes.count) tunnel\(controller.processes.count == 1 ? "" : "s")", role: .destructive) {
-                quit()
-            }
-            Button("Cancel", role: .cancel) {}
+    }
+
+    /// SwiftUI's confirmationDialog/alert do not fire their actions when hosted
+    /// in a MenuBarExtra popover (the dialog shows but taps are dropped). Use a
+    /// modal NSAlert, which works reliably from a menu-bar app.
+    private func confirmQuit() {
+        let count = controller.processes.count
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Quit Tunnel Manager?"
+        alert.informativeText = "This stops \(count) active tunnel\(count == 1 ? "" : "s")."
+        alert.addButton(withTitle: "Quit and stop \(count) tunnel\(count == 1 ? "" : "s")")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            quit()
         }
     }
 

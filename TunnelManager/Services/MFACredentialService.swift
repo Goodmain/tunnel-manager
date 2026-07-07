@@ -44,10 +44,20 @@ enum MFAError: LocalizedError {
 @MainActor
 final class MFACredentialService: ObservableObject {
     @Published private(set) var cache: [String: TempCredentials] = [:]
+    /// Last MFA token code accepted per serial. AWS rejects reuse of the same
+    /// code, so a second tunnel on a device that just authed must wait for the
+    /// next 30s window rather than resubmit the identical code.
+    private var lastConsumedCode: [String: String] = [:]
 
     func validCredentials(forProfile name: String) -> TempCredentials? {
         guard let creds = cache[name], creds.isValid else { return nil }
         return creds
+    }
+
+    /// True if `code` is the one most recently accepted for `serial` — i.e.
+    /// resubmitting it would hit AWS's MFA-reuse rejection.
+    func wasRecentlyConsumed(serial: String, code: String) -> Bool {
+        lastConsumedCode[serial] == code
     }
 
     func needsMFA(profileName: String) -> Bool {
@@ -109,6 +119,7 @@ final class MFACredentialService: ObservableObject {
             region: region ?? AWSConfigReader.effectiveRegion(forProfile: profileName)
         )
         cache[profileName] = creds
+        lastConsumedCode[mfaSerial] = code
         return creds
     }
 

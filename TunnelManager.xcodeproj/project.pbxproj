@@ -7,15 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F3D61FAD64BD82E5C01748B7 /* TunnelCommandBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */; };
-		9ED4E13AE534D266773B7E05 /* AWSConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */; };
-		435287E1ACEDDB7F7B9E51E5 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EDB0231B13793ED7A19F16 /* ModelTests.swift */; };
-		C0EB1BF94E7BCCBD6C5056A8 /* TempCredentialsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */; };
 		06725322296AB9B2018AC8F4 /* AWSConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31A565E08D7AD34D2C233C6 /* AWSConfig.swift */; };
 		12B5FAFB88B1B2853DA9D3C8 /* ConnectionTester.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51845CB1A211D8155E11534A /* ConnectionTester.swift */; };
 		12B7C06AAAE3B9A8387D5965 /* DependencyChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51BA7F8BAADC724F10F70CC6 /* DependencyChecker.swift */; };
 		20B6BBBF19F33F450D49C2E2 /* Tunnel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D567FBBD148DA20FE01C472B /* Tunnel.swift */; };
 		42D4FD65E7B314DBC8C84E63 /* TunnelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B8915D6ACEEEC023DA62BD5 /* TunnelController.swift */; };
+		435287E1ACEDDB7F7B9E51E5 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4EDB0231B13793ED7A19F16 /* ModelTests.swift */; };
 		4A83D645756CF9DB62559552 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C60A6BBE3737E8069BB3C3F1 /* Assets.xcassets */; };
 		4D689236BF7AD4E92EE8C78B /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB88C7FA7239A92805D3BB59 /* UpdateChecker.swift */; };
 		4DAF1B1117CEF739B300B98B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A75799E05A6012CD74104B /* SettingsView.swift */; };
@@ -23,21 +20,30 @@
 		5966299EC7408C97B0188DFE /* MFACredentialService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B7290A7DE1DCC1426A65AD8 /* MFACredentialService.swift */; };
 		598E57911083C5853424995E /* OnePasswordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2AC3861E744CFDB3CD7A626 /* OnePasswordService.swift */; };
 		6D8764EC1DB897D72C652C73 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A2A65BD99665770F5F93E2 /* MenuBarView.swift */; };
+		9ED4E13AE534D266773B7E05 /* AWSConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */; };
 		A4D5579089502FD727D1ABE0 /* SSOLoginService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF2275D86D32BEA521CF45B /* SSOLoginService.swift */; };
 		A9D903A64790B8BBF3EBB7BF /* TunnelProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722BF7C54AE39E0FA4820751 /* TunnelProcess.swift */; };
 		AB29422FC990C7BE958E876B /* TunnelNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFA1B78BF8C6C7964839447 /* TunnelNotifier.swift */; };
+		C0EB1BF94E7BCCBD6C5056A8 /* TempCredentialsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */; };
 		C7873559933B49D0EB42D25B /* TunnelManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B5A0B116FEFFB6E9AFCF19 /* TunnelManagerApp.swift */; };
 		D54E2D3DF484576DBF9B7558 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7059C5CB53A4F2D7912D566B /* Theme.swift */; };
+		F3D61FAD64BD82E5C01748B7 /* TunnelCommandBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */; };
 		F53F1A1DFA291A7F04A36D95 /* ECSTargetResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE1AEE2AEE104E70DCFCBD2 /* ECSTargetResolver.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		C601EC4DD8E2BE92B49D4168 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 483E0C873D3AF27E5A9B1DFE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FB8216048EC55C1AD566DDC4;
+			remoteInfo = TunnelManager;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		E1AAD6CDA20EBE597175887F /* TunnelManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TunnelManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelCommandBuilderTests.swift; sourceTree = "<group>"; };
-		75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSConfigTests.swift; sourceTree = "<group>"; };
-		E4EDB0231B13793ED7A19F16 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
-		1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempCredentialsTests.swift; sourceTree = "<group>"; };
 		0FFA1B78BF8C6C7964839447 /* TunnelNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelNotifier.swift; sourceTree = "<group>"; };
+		1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TempCredentialsTests.swift; sourceTree = "<group>"; };
 		2C6533287E2823BB6C82E387 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3CE1AEE2AEE104E70DCFCBD2 /* ECSTargetResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ECSTargetResolver.swift; sourceTree = "<group>"; };
 		51845CB1A211D8155E11534A /* ConnectionTester.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionTester.swift; sourceTree = "<group>"; };
@@ -45,16 +51,20 @@
 		6B8915D6ACEEEC023DA62BD5 /* TunnelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelController.swift; sourceTree = "<group>"; };
 		7059C5CB53A4F2D7912D566B /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		722BF7C54AE39E0FA4820751 /* TunnelProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelProcess.swift; sourceTree = "<group>"; };
+		75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSConfigTests.swift; sourceTree = "<group>"; };
 		7B7290A7DE1DCC1426A65AD8 /* MFACredentialService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MFACredentialService.swift; sourceTree = "<group>"; };
 		92A2A65BD99665770F5F93E2 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		A31A565E08D7AD34D2C233C6 /* AWSConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AWSConfig.swift; sourceTree = "<group>"; };
 		AF6107174C9571CA6A84E193 /* TunnelCommandBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelCommandBuilder.swift; sourceTree = "<group>"; };
 		C373374912B947EB3E9C33AC /* TunnelManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TunnelManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C60A6BBE3737E8069BB3C3F1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelCommandBuilderTests.swift; sourceTree = "<group>"; };
 		C8B5A0B116FEFFB6E9AFCF19 /* TunnelManagerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TunnelManagerApp.swift; sourceTree = "<group>"; };
 		CDF2275D86D32BEA521CF45B /* SSOLoginService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSOLoginService.swift; sourceTree = "<group>"; };
 		D567FBBD148DA20FE01C472B /* Tunnel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tunnel.swift; sourceTree = "<group>"; };
+		E1AAD6CDA20EBE597175887F /* TunnelManagerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TunnelManagerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E2AC3861E744CFDB3CD7A626 /* OnePasswordService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePasswordService.swift; sourceTree = "<group>"; };
+		E4EDB0231B13793ED7A19F16 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
 		E6A75799E05A6012CD74104B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		FB88C7FA7239A92805D3BB59 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -67,17 +77,6 @@
 				E1AAD6CDA20EBE597175887F /* TunnelManagerTests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		7561FD7ECFF63452D45EF341 /* TunnelManagerTests */ = {
-			isa = PBXGroup;
-			children = (
-				75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */,
-				E4EDB0231B13793ED7A19F16 /* ModelTests.swift */,
-				1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */,
-				C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */,
-			);
-			path = TunnelManagerTests;
 			sourceTree = "<group>";
 		};
 		6D4DE7E03F62E8878BAC45C7 = {
@@ -95,6 +94,17 @@
 				D567FBBD148DA20FE01C472B /* Tunnel.swift */,
 			);
 			path = Models;
+			sourceTree = "<group>";
+		};
+		7561FD7ECFF63452D45EF341 /* TunnelManagerTests */ = {
+			isa = PBXGroup;
+			children = (
+				75041977074E66BD7B5BBFAF /* AWSConfigTests.swift */,
+				E4EDB0231B13793ED7A19F16 /* ModelTests.swift */,
+				1B5705A0B433F45B89981103 /* TempCredentialsTests.swift */,
+				C7F0B6F2F301949AFC5D4CA7 /* TunnelCommandBuilderTests.swift */,
+			);
+			path = TunnelManagerTests;
 			sourceTree = "<group>";
 		};
 		E545DF65F145330829B1C717 /* Views */ = {
@@ -141,35 +151,7 @@
 		};
 /* End PBXGroup section */
 
-/* Begin PBXContainerItemProxy section */
-		C601EC4DD8E2BE92B49D4168 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 483E0C873D3AF27E5A9B1DFE /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = FB8216048EC55C1AD566DDC4;
-			remoteInfo = TunnelManager;
-		};
-/* End PBXContainerItemProxy section */
-
 /* Begin PBXNativeTarget section */
-		FB8216048EC55C1AD566DDC4 /* TunnelManager */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7E8449494DB26A16CD0AC2B6 /* Build configuration list for PBXNativeTarget "TunnelManager" */;
-			buildPhases = (
-				334564063D4441838B6C38D0 /* Sources */,
-				A3D5BA4D4007C5F660DAD549 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = TunnelManager;
-			packageProductDependencies = (
-			);
-			productName = TunnelManager;
-			productReference = C373374912B947EB3E9C33AC /* TunnelManager.app */;
-			productType = "com.apple.product-type.application";
-		};
 		384CA88CF2D895052DD00B68 /* TunnelManagerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 818A02A526D0F43FC575459A /* Build configuration list for PBXNativeTarget "TunnelManagerTests" */;
@@ -188,15 +170,25 @@
 			productReference = E1AAD6CDA20EBE597175887F /* TunnelManagerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-/* End PBXNativeTarget section */
-
-/* Begin PBXTargetDependency section */
-		59ACBDF0599F779384115E2F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = FB8216048EC55C1AD566DDC4 /* TunnelManager */;
-			targetProxy = C601EC4DD8E2BE92B49D4168 /* PBXContainerItemProxy */;
+		FB8216048EC55C1AD566DDC4 /* TunnelManager */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E8449494DB26A16CD0AC2B6 /* Build configuration list for PBXNativeTarget "TunnelManager" */;
+			buildPhases = (
+				334564063D4441838B6C38D0 /* Sources */,
+				A3D5BA4D4007C5F660DAD549 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TunnelManager;
+			packageProductDependencies = (
+			);
+			productName = TunnelManager;
+			productReference = C373374912B947EB3E9C33AC /* TunnelManager.app */;
+			productType = "com.apple.product-type.application";
 		};
-/* End PBXTargetDependency section */
+/* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		483E0C873D3AF27E5A9B1DFE /* Project object */ = {
@@ -246,17 +238,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		3A90DE0F767260E248491873 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				9ED4E13AE534D266773B7E05 /* AWSConfigTests.swift in Sources */,
-				435287E1ACEDDB7F7B9E51E5 /* ModelTests.swift in Sources */,
-				C0EB1BF94E7BCCBD6C5056A8 /* TempCredentialsTests.swift in Sources */,
-				F3D61FAD64BD82E5C01748B7 /* TunnelCommandBuilderTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		334564063D4441838B6C38D0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -281,7 +262,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3A90DE0F767260E248491873 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9ED4E13AE534D266773B7E05 /* AWSConfigTests.swift in Sources */,
+				435287E1ACEDDB7F7B9E51E5 /* ModelTests.swift in Sources */,
+				C0EB1BF94E7BCCBD6C5056A8 /* TempCredentialsTests.swift in Sources */,
+				F3D61FAD64BD82E5C01748B7 /* TunnelCommandBuilderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		59ACBDF0599F779384115E2F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FB8216048EC55C1AD566DDC4 /* TunnelManager */;
+			targetProxy = C601EC4DD8E2BE92B49D4168 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		12B7E16DFCDE854F83D29351 /* Debug */ = {
@@ -350,6 +350,22 @@
 			};
 			name = Debug;
 		};
+		4E5D106CBF103AD023C1EF57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManagerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.10;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunnelManager.app/Contents/MacOS/TunnelManager";
+			};
+			name = Release;
+		};
 		677A560E589F2CC60ED37B22 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -360,12 +376,15 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = TunnelManager/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tunnel Manager";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManager;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goodmain.TunnelManager;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.10;
 			};
@@ -381,16 +400,35 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = TunnelManager/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Tunnel Manager";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManager;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goodmain.TunnelManager;
 				SDKROOT = macosx;
 				SWIFT_VERSION = 5.10;
 			};
 			name = Release;
+		};
+		C31F912B4C67FAB670F6520D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManagerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.10;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunnelManager.app/Contents/MacOS/TunnelManager";
+			};
+			name = Debug;
 		};
 		F9361EF9E58172FAE17A5558 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -451,38 +489,6 @@
 			};
 			name = Release;
 		};
-		C31F912B4C67FAB670F6520D /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManagerTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.10;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunnelManager.app/Contents/MacOS/TunnelManager";
-			};
-			name = Debug;
-		};
-		4E5D106CBF103AD023C1EF57 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.pmg.TunnelManagerTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = macosx;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.10;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TunnelManager.app/Contents/MacOS/TunnelManager";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -495,20 +501,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		818A02A526D0F43FC575459A /* Build configuration list for PBXNativeTarget "TunnelManagerTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				C31F912B4C67FAB670F6520D /* Debug */,
-				4E5D106CBF103AD023C1EF57 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		7E8449494DB26A16CD0AC2B6 /* Build configuration list for PBXNativeTarget "TunnelManager" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				677A560E589F2CC60ED37B22 /* Debug */,
 				B40AAFCD49B7293742095B73 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		818A02A526D0F43FC575459A /* Build configuration list for PBXNativeTarget "TunnelManagerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C31F912B4C67FAB670F6520D /* Debug */,
+				4E5D106CBF103AD023C1EF57 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
