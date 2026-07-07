@@ -98,7 +98,9 @@ struct MenuBarView: View {
             }
             ForEach(controller.sortedTunnels) { tunnel in
                 let state = controller.state(of: tunnel)
-                TunnelRow(tunnel: tunnel, state: state) {
+                let note = controller.awaitingCodeRotation.contains(tunnel.id)
+                    ? "Waiting for a new MFA code…" : nil
+                TunnelRow(tunnel: tunnel, state: state, note: note) {
                     if case .error = state {
                         controller.recover(tunnel)
                     } else {
@@ -190,6 +192,8 @@ struct MenuBarView: View {
 struct TunnelRow: View {
     let tunnel: Tunnel
     let state: TunnelState
+    /// Optional connecting-phase note (e.g. waiting for a fresh MFA code).
+    var note: String? = nil
     let onAction: () -> Void
 
     private var isConnecting: Bool { state == .connecting }
@@ -228,16 +232,23 @@ struct TunnelRow: View {
 
     @ViewBuilder
     private var subtitleView: some View {
-        switch state {
-        case .error(let message):
-            Text(message)
+        if isConnecting, let note {
+            Text(note)
                 .font(.system(size: 10.5))
-                .foregroundStyle(Color.tunnelRed)
+                .foregroundStyle(Color.tunnelAmber)
                 .lineLimit(1)
-        default:
-            Text(verbatim: "\(tunnel.localPort) → :\(tunnel.remotePort)")
-                .font(.system(size: 10.5, design: .monospaced))
-                .foregroundStyle(.secondary)
+        } else {
+            switch state {
+            case .error(let message):
+                Text(message)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(Color.tunnelRed)
+                    .lineLimit(1)
+            default:
+                Text(verbatim: "\(tunnel.localPort) → :\(tunnel.remotePort)")
+                    .font(.system(size: 10.5, design: .monospaced))
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

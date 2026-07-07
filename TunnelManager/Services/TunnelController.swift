@@ -21,6 +21,9 @@ final class TunnelController: ObservableObject {
     /// Non-nil when a tunnel start is paused waiting for an MFA code.
     @Published var mfaPrompt: MFAPrompt?
     @Published var mfaErrorMessage: String?
+    /// Tunnels waiting for the TOTP window to roll before a reused MFA code can
+    /// be replaced (drives the "Waiting for a new MFA code…" row note).
+    @Published private(set) var awaitingCodeRotation: Set<UUID> = []
 
     struct MFAPrompt: Identifiable {
         var id: UUID { tunnel.id }
@@ -172,7 +175,8 @@ final class TunnelController: ObservableObject {
                     do {
                         let code = try await freshOTP(
                             item: opItem,
-                            serial: AWSConfigReader.effectiveMFASerial(forProfile: profileName) ?? ""
+                            serial: AWSConfigReader.effectiveMFASerial(forProfile: profileName) ?? "",
+                            profileName: profileName
                         )
                         _ = try await mfa.assumeRole(
                             profileName: profileName,
@@ -216,10 +220,18 @@ final class TunnelController: ObservableObject {
     /// read code is the one we just used for this MFA serial, wait for the
     /// TOTP window to roll and re-fetch, rather than submit a reused code that
     /// AWS rejects. Bounded so a genuinely-stuck fetch still surfaces.
-    private func freshOTP(item: String, serial: String) async throws -> String {
+    private func freshOTP(item: String, serial: String, profileName: String) async throws -> String {
         var code = try await OnePasswordService.fetchOTP(itemReference: item)
+        guard !serial.isEmpty, mfa.wasRecentlyConsumed(serial: serial, code: code) else { return code }
+
+        // The current code was just used for this device — flag the queued
+        // tunnels so the UI explains the pause, then wait for a new code.
+        let waitingIDs = pendingAfterMFA.filter { $0.profile == profileName }.map(\.id)
+        awaitingCodeRotation.formUnion(waitingIDs)
+        defer { awaitingCodeRotation.subtract(waitingIDs) }
+
         var waited = 0
-        while !serial.isEmpty, mfa.wasRecentlyConsumed(serial: serial, code: code), waited < 35 {
+        while mfa.wasRecentlyConsumed(serial: serial, code: code), waited < 35 {
             try await Task.sleep(for: .seconds(3))
             waited += 3
             code = try await OnePasswordService.fetchOTP(itemReference: item)
